@@ -1,0 +1,166 @@
+<!-- Page header -->
+<section class="bg-primary text-white py-16 pt-32">
+  <div class="container mx-auto px-4">
+    <nav class="text-sm mb-4">
+      <a routerLink="/" class="text-white/70 hover:text-white">Inicio</a>
+      <span class="mx-2 text-white/50">/</span>
+      <span>Carrito</span>
+    </nav>
+    <h1 class="text-3xl md:text-4xl font-serif font-bold">Tu Carrito</h1>
+  </div>
+</section>
+
+<!-- Cart content -->
+<section class="section bg-background">
+  <div class="container mx-auto px-4">
+    <!-- Empty cart -->
+    <div *ngIf="cartItems.length === 0" class="text-center py-16">
+      <div class="w-24 h-24 mx-auto mb-6 bg-white rounded-full flex items-center justify-center shadow-md">
+        <i class="ri-shopping-bag-line text-4xl text-gray-400"></i>
+      </div>
+      <h2 class="text-2xl font-semibold text-gray-800 mb-2">Tu carrito está vacío</h2>
+      <p class="text-gray-600 mb-8">¡Explora nuestra colección y encuentra algo que te encante!</p>
+      <a routerLink="/collections" class="btn btn-primary">
+        Ver productos
+        <i class="ri-arrow-right-line ml-2"></i>
+      </a>
+    </div>
+
+    <!-- Cart with items -->
+    <div *ngIf="cartItems.length > 0" class="grid lg:grid-cols-3 gap-8">
+      <!-- Cart items -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <!-- Header -->
+          <div class="px-6 py-4 border-b flex items-center justify-between">
+            <h2 class="font-semibold text-gray-900">
+              {{ itemCount }} {{ itemCount === 1 ? 'producto' : 'productos' }}
+            </h2>
+            <button (click)="clearCart()" class="text-sm text-red-600 hover:underline">
+              Vaciar carrito
+            </button>
+          </div>
+
+          <!-- Items list -->
+          <div class="divide-y">
+            <div *ngFor="let item of cartItems"
+                 class="p-6 flex gap-4 transition-opacity"
+                 [class.opacity-50]="isUpdating(item.productId)">
+              <!-- Image -->
+              <a [routerLink]="['/products', item.product.id]"
+                 class="w-24 h-24 flex-shrink-0 bg-background rounded-lg overflow-hidden">
+                <img [src]="item.product.images?.[0] || '/assets/images/placeholder.jpg'"
+                     [alt]="item.product.name"
+                     class="w-full h-full object-cover">
+              </a>
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <a [routerLink]="['/products', item.product.id]"
+                   class="font-medium text-gray-900 hover:text-primary line-clamp-2">
+                  {{ item.product.name }}
+                </a>
+                <p class="text-sm text-gray-500 mt-1">
+                  {{ item.product.type }} • {{ item.product.gender }}
+                  <span *ngIf="item.product.size"> • {{ item.product.size }}</span>
+                </p>
+                <p class="text-primary font-semibold mt-2">
+                  {{ formatPrice(item.product.price) }}
+                </p>
+              </div>
+
+              <!-- Quantity and remove -->
+              <div class="flex flex-col items-end gap-4">
+                <!-- Quantity -->
+                <div class="flex items-center gap-2">
+                  <button
+                    (click)="updateQuantity(item, item.quantity - 1)"
+                    [disabled]="item.quantity <= 1 || isUpdating(item.productId)"
+                    class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="ri-subtract-line text-sm"></i>
+                  </button>
+                  <span class="w-8 text-center font-medium">{{ item.quantity }}</span>
+                  <button
+                    (click)="updateQuantity(item, item.quantity + 1)"
+                    [disabled]="item.quantity >= item.product.stock || isUpdating(item.productId)"
+                    class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="ri-add-line text-sm"></i>
+                  </button>
+                </div>
+
+                <!-- Subtotal -->
+                <p class="font-semibold text-gray-900">
+                  {{ formatPrice(item.product.price * item.quantity) }}
+                </p>
+
+                <!-- Remove -->
+                <button
+                  (click)="removeItem(item.productId)"
+                  [disabled]="isUpdating(item.productId)"
+                  class="text-sm text-red-600 hover:underline disabled:opacity-50">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Continue shopping -->
+        <a routerLink="/collections" class="inline-flex items-center mt-6 text-primary hover:underline">
+          <i class="ri-arrow-left-line mr-2"></i>
+          Continuar comprando
+        </a>
+      </div>
+
+      <!-- Order summary -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm p-6 sticky top-32">
+          <h2 class="font-semibold text-lg text-gray-900 mb-4">Resumen del pedido</h2>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Subtotal</span>
+              <span class="font-medium">{{ formatPrice((cartTotal$ | async) ?? 0) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Envío</span>
+              <span class="font-medium text-green-600">Gratis</span>
+            </div>
+          </div>
+
+          <div class="border-t my-4"></div>
+
+          <div class="flex justify-between text-lg font-semibold">
+            <span>Total</span>
+            <span class="text-primary">{{ formatPrice((cartTotal$ | async) ?? 0) }}</span>
+          </div>
+
+          <button
+            (click)="proceedToCheckout()"
+            class="w-full btn btn-primary mt-6">
+            <ng-container *ngIf="isAuthenticated$ | async; else loginFirst">
+              Proceder al pago
+              <i class="ri-arrow-right-line ml-2"></i>
+            </ng-container>
+            <ng-template #loginFirst>
+              Iniciar sesión para pagar
+              <i class="ri-arrow-right-line ml-2"></i>
+            </ng-template>
+          </button>
+
+          <!-- Security badges -->
+          <div class="mt-6 pt-6 border-t">
+            <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+              <i class="ri-shield-check-line text-green-600"></i>
+              Pago seguro garantizado
+            </div>
+            <div class="flex items-center gap-2 text-sm text-gray-500">
+              <i class="ri-truck-line text-primary"></i>
+              Envío gratis en compras +$500
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,116 @@
+<footer class="bg-primary text-white">
+  <!-- Newsletter section -->
+  <div class="bg-primary-dark py-12">
+    <div class="container mx-auto px-4">
+      <div class="max-w-2xl mx-auto text-center">
+        <h3 class="text-2xl font-serif font-bold mb-2">Únete a nuestra comunidad</h3>
+        <p class="text-white/80 mb-6">Recibe ofertas exclusivas, novedades y consejos de estilo directo en tu correo.</p>
+        <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+          <input
+            type="email"
+            placeholder="Tu correo electrónico"
+            class="flex-1 px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:border-accent">
+          <button type="submit" class="btn bg-accent hover:bg-accent-dark text-white font-medium">
+            Suscribirse
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main footer content -->
+  <div class="py-16">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <!-- Brand -->
+        <div>
+          <a routerLink="/" class="text-2xl font-bold mb-4 block">
+            <span class="font-serif">Shary</span><span class="text-accent">Shop</span>
+          </a>
+          <p class="text-white/70 mb-6">
+            Accesorios artesanales hechos con amor. Pulseras Miyuki, collares, aretes y más, diseñados para brillar.
+          </p>
+          <div class="flex gap-3">
+            <a *ngFor="let social of socialLinks"
+               [href]="social.url"
+               target="_blank"
+               rel="noopener noreferrer"
+               [attr.aria-label]="social.label"
+               class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-accent transition-colors">
+              <i [class]="social.icon + ' text-lg'"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Tienda</h4>
+          <ul class="space-y-3">
+            <li *ngFor="let link of quickLinks">
+              <a [routerLink]="link.path" class="text-white/70 hover:text-accent transition-colors">
+                {{ link.label }}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Customer Service -->
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Mi Cuenta</h4>
+          <ul class="space-y-3">
+            <li *ngFor="let link of customerLinks">
+              <a [routerLink]="link.path" class="text-white/70 hover:text-accent transition-colors">
+                {{ link.label }}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Info & Contact -->
+        <div>
+          <h4 class="text-lg font-semibold mb-4">Información</h4>
+          <ul class="space-y-3 mb-6">
+            <li *ngFor="let link of infoLinks">
+              <a [routerLink]="link.path" class="text-white/70 hover:text-accent transition-colors">
+                {{ link.label }}
+              </a>
+            </li>
+          </ul>
+
+          <h4 class="text-lg font-semibold mb-3">Contacto</h4>
+          <ul class="space-y-2 text-white/70">
+            <li>
+              <a href="mailto:hola@sharyshop.com" class="hover:text-accent transition-colors">
+                <i class="ri-mail-line mr-2"></i>hola&#64;sharyshop.com
+              </a>
+            </li>
+            <li>
+              <a href="tel:+525512345678" class="hover:text-accent transition-colors">
+                <i class="ri-phone-line mr-2"></i>+52 55 1234 5678
+              </a>
+            </li>
+            <li>
+              <a href="https://wa.me/525512345678" target="_blank" class="hover:text-accent transition-colors">
+                <i class="ri-whatsapp-line mr-2"></i>WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="border-t border-white/10 py-6">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-white/60 text-sm">
+          &copy; {{ currentYear }} SharyShop. Todos los derechos reservados.
+        </p>
+        <div class="flex items-center gap-4">
+          <img src="/assets/images/payment-methods.png" alt="Métodos de pago" class="h-6 opacity-70">
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,86 @@
+<div class="product-card group cursor-pointer" (click)="goToProduct()">
+  <!-- Image container -->
+  <div class="product-card-image">
+    <img [src]="mainImage" [alt]="product.name" loading="lazy">
+
+    <!-- Badges -->
+    <div class="absolute top-3 left-3 flex flex-col gap-2">
+      <span *ngIf="product.isNew" class="product-card-badge new">Nuevo</span>
+      <span *ngIf="product.featured" class="product-card-badge featured">Destacado</span>
+      <span *ngIf="product.stock <= 3 && product.stock > 0" class="product-card-badge bg-orange-500 text-white">
+        ¡Últimas {{ product.stock }}!
+      </span>
+      <span *ngIf="product.stock === 0" class="product-card-badge bg-gray-500 text-white">
+        Agotado
+      </span>
+    </div>
+
+    <!-- Quick actions overlay -->
+    <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      <div class="flex gap-2">
+        <!-- Quick view button -->
+        <button
+          class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-800 hover:bg-accent hover:text-white transition-colors"
+          title="Vista rápida">
+          <i class="ri-eye-line"></i>
+        </button>
+
+        <!-- Add to cart button -->
+        <button
+          *ngIf="showQuickAdd && product.stock > 0"
+          (click)="addToCart($event)"
+          [disabled]="isAddingToCart"
+          class="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+          [class.bg-white]="!addedToCart"
+          [class.text-gray-800]="!addedToCart"
+          [class.hover:bg-primary]="!addedToCart"
+          [class.hover:text-white]="!addedToCart"
+          [class.bg-green-500]="addedToCart"
+          [class.text-white]="addedToCart"
+          title="Agregar al carrito">
+          <i *ngIf="isAddingToCart" class="ri-loader-4-line animate-spin"></i>
+          <i *ngIf="!isAddingToCart && !addedToCart" class="ri-shopping-bag-line"></i>
+          <i *ngIf="!isAddingToCart && addedToCart" class="ri-check-line"></i>
+        </button>
+
+        <!-- Add to favorites button -->
+        <button
+          class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-800 hover:bg-red-500 hover:text-white transition-colors"
+          title="Agregar a favoritos"
+          (click)="$event.stopPropagation()">
+          <i class="ri-heart-line"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product info -->
+  <div class="product-card-body">
+    <!-- Category -->
+    <span *ngIf="product.category" class="text-xs text-gray-500 uppercase tracking-wide">
+      {{ product.category.name }}
+    </span>
+
+    <!-- Name -->
+    <h3 class="product-card-title mt-1">{{ product.name }}</h3>
+
+    <!-- Type and gender -->
+    <div class="flex items-center gap-2 mt-1 text-sm text-gray-500">
+      <span>{{ product.type }}</span>
+      <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+      <span>{{ product.gender }}</span>
+      <span *ngIf="product.size" class="w-1 h-1 bg-gray-300 rounded-full"></span>
+      <span *ngIf="product.size">{{ product.size }}</span>
+    </div>
+
+    <!-- Price -->
+    <div class="flex items-center justify-between mt-3">
+      <span class="product-card-price">{{ formattedPrice }}</span>
+
+      <!-- Stock indicator -->
+      <span *ngIf="product.stock > 0 && product.stock <= 5" class="text-xs text-orange-600">
+        Solo {{ product.stock }} disponibles
+      </span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+<app-navbar></app-navbar>
+<main>
+  <router-outlet></router-outlet>
+</main>
+<app-footer></app-footer>
+
+<!-- Scroll to top button -->
+<button
+  *ngIf="showScrollTop"
+  (click)="scrollToTop()"
+  class="fixed bottom-6 right-6 w-12 h-12 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary-dark transition-all z-50">
+  <i class="ri-arrow-up-line text-xl"></i>
+</button>

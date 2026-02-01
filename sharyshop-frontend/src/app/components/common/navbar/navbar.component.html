@@ -1,0 +1,156 @@
+<header
+  class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+  [class.bg-white]="isScrolled"
+  [class.shadow-md]="isScrolled"
+  [class.bg-transparent]="!isScrolled">
+
+  <!-- Top bar -->
+  <div class="bg-primary text-white text-sm py-2 hidden md:block">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <span>Envío gratis en compras mayores a $500</span>
+      <div class="flex items-center gap-4">
+        <a href="tel:+525512345678" class="hover:text-accent transition-colors">
+          <i class="ri-phone-line mr-1"></i>+52 55 1234 5678
+        </a>
+        <a href="mailto:hola@sharyshop.com" class="hover:text-accent transition-colors">
+          <i class="ri-mail-line mr-1"></i>hola&#64;sharyshop.com
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main navbar -->
+  <nav class="container mx-auto px-4">
+    <div class="flex items-center justify-between py-4">
+      <!-- Logo -->
+      <a routerLink="/" class="text-2xl font-bold" [class.text-primary]="isScrolled" [class.text-white]="!isScrolled">
+        <span class="font-serif">Shary</span><span class="text-accent">Shop</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden lg:flex items-center gap-6">
+        <a *ngFor="let link of navLinks"
+           [routerLink]="link.path"
+           routerLinkActive="text-accent"
+           class="text-sm font-medium transition-colors hover:text-accent"
+           [class.text-gray-700]="isScrolled"
+           [class.text-white]="!isScrolled">
+          {{ link.label }}
+        </a>
+      </div>
+
+      <!-- Icons -->
+      <div class="flex items-center gap-4">
+        <!-- Search -->
+        <button
+          (click)="toggleSearch()"
+          class="p-2 rounded-full transition-colors hover:bg-primary/10"
+          [class.text-gray-700]="isScrolled"
+          [class.text-white]="!isScrolled">
+          <i class="ri-search-line text-xl"></i>
+        </button>
+
+        <!-- Account -->
+        <div class="relative group">
+          <a
+            [routerLink]="(isAuthenticated$ | async) ? '/account' : '/login'"
+            class="p-2 rounded-full transition-colors hover:bg-primary/10"
+            [class.text-gray-700]="isScrolled"
+            [class.text-white]="!isScrolled">
+            <i class="ri-user-line text-xl"></i>
+          </a>
+
+          <!-- Dropdown for authenticated users -->
+          <div *ngIf="isAuthenticated$ | async"
+               class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+            <div class="p-3 border-b">
+              <p class="text-sm font-medium text-gray-900">{{ (user$ | async)?.name }}</p>
+              <p class="text-xs text-gray-500">{{ (user$ | async)?.email }}</p>
+            </div>
+            <a routerLink="/account" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Mi cuenta</a>
+            <a routerLink="/orders" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Mis pedidos</a>
+            <button (click)="logout()" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <!-- Favorites -->
+        <a
+          routerLink="/favorites"
+          class="p-2 rounded-full transition-colors hover:bg-primary/10 hidden sm:block"
+          [class.text-gray-700]="isScrolled"
+          [class.text-white]="!isScrolled">
+          <i class="ri-heart-line text-xl"></i>
+        </a>
+
+        <!-- Cart -->
+        <a
+          routerLink="/cart"
+          class="relative p-2 rounded-full transition-colors hover:bg-primary/10"
+          [class.text-gray-700]="isScrolled"
+          [class.text-white]="!isScrolled">
+          <i class="ri-shopping-bag-line text-xl"></i>
+          <span *ngIf="(cartCount$ | async) as count"
+                class="absolute -top-1 -right-1 w-5 h-5 bg-accent text-white text-xs rounded-full flex items-center justify-center">
+            {{ count > 9 ? '9+' : count }}
+          </span>
+        </a>
+
+        <!-- Mobile menu toggle -->
+        <button
+          (click)="toggleMobileMenu()"
+          class="p-2 lg:hidden"
+          [class.text-gray-700]="isScrolled"
+          [class.text-white]="!isScrolled">
+          <i class="text-2xl" [class.ri-menu-line]="!isMobileMenuOpen" [class.ri-close-line]="isMobileMenuOpen"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Search overlay -->
+  <div *ngIf="isSearchOpen"
+       class="absolute top-full left-0 right-0 bg-white shadow-lg p-4"
+       (clickOutside)="isSearchOpen = false">
+    <div class="container mx-auto">
+      <form (ngSubmit)="onSearch()" class="flex gap-2">
+        <input
+          id="search-input"
+          type="text"
+          [(ngModel)]="searchQuery"
+          name="search"
+          placeholder="Buscar productos..."
+          class="flex-1 input">
+        <button type="submit" class="btn btn-primary">
+          <i class="ri-search-line"></i>
+        </button>
+        <button type="button" (click)="isSearchOpen = false" class="btn btn-outline">
+          <i class="ri-close-line"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div *ngIf="isMobileMenuOpen"
+       class="lg:hidden bg-white border-t shadow-lg">
+    <div class="container mx-auto px-4 py-4">
+      <a *ngFor="let link of navLinks"
+         [routerLink]="link.path"
+         (click)="isMobileMenuOpen = false"
+         class="block py-3 text-gray-700 font-medium border-b border-gray-100 hover:text-primary">
+        {{ link.label }}
+      </a>
+
+      <div class="mt-4 pt-4 border-t">
+        <a *ngIf="!(isAuthenticated$ | async)" routerLink="/login" (click)="isMobileMenuOpen = false"
+           class="block py-2 text-primary font-medium">
+          <i class="ri-user-line mr-2"></i>Iniciar sesión
+        </a>
+        <a routerLink="/favorites" (click)="isMobileMenuOpen = false"
+           class="block py-2 text-gray-700">
+          <i class="ri-heart-line mr-2"></i>Favoritos
+        </a>
+      </div>
+    </div>
+  </div>
+</header>

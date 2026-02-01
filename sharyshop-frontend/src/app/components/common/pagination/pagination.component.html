@@ -1,0 +1,52 @@
+<div *ngIf="totalPages > 1" class="flex flex-col sm:flex-row items-center justify-between gap-4">
+  <!-- Results info -->
+  <p class="text-sm text-gray-600">
+    Mostrando <span class="font-medium">{{ startItem }}</span> a <span class="font-medium">{{ endItem }}</span>
+    de <span class="font-medium">{{ totalItems }}</span> productos
+  </p>
+
+  <!-- Pagination controls -->
+  <nav class="flex items-center gap-1">
+    <!-- Previous button -->
+    <button
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+      class="p-2 rounded-lg transition-colors"
+      [class.text-gray-400]="currentPage === 1"
+      [class.cursor-not-allowed]="currentPage === 1"
+      [class.text-gray-700]="currentPage !== 1"
+      [class.hover:bg-gray-100]="currentPage !== 1">
+      <i class="ri-arrow-left-s-line text-xl"></i>
+    </button>
+
+    <!-- Page numbers -->
+    <ng-container *ngFor="let page of pages">
+      <!-- Ellipsis -->
+      <span *ngIf="page === -1" class="px-2 text-gray-400">...</span>
+
+      <!-- Page button -->
+      <button
+        *ngIf="page !== -1"
+        (click)="goToPage(page)"
+        class="w-10 h-10 rounded-lg text-sm font-medium transition-colors"
+        [class.bg-primary]="page === currentPage"
+        [class.text-white]="page === currentPage"
+        [class.text-gray-700]="page !== currentPage"
+        [class.hover:bg-gray-100]="page !== currentPage">
+        {{ page }}
+      </button>
+    </ng-container>
+
+    <!-- Next button -->
+    <button
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+      class="p-2 rounded-lg transition-colors"
+      [class.text-gray-400]="currentPage === totalPages"
+      [class.cursor-not-allowed]="currentPage === totalPages"
+      [class.text-gray-700]="currentPage !== totalPages"
+      [class.hover:bg-gray-100]="currentPage !== totalPages">
+      <i class="ri-arrow-right-s-line text-xl"></i>
+    </button>
+  </nav>
+</div>

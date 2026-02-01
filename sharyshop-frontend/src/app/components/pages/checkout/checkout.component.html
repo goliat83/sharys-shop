@@ -1,0 +1,170 @@
+<!-- Page header -->
+<section class="bg-primary text-white py-16 pt-32">
+  <div class="container mx-auto px-4">
+    <nav class="text-sm mb-4">
+      <a routerLink="/" class="text-white/70 hover:text-white">Inicio</a>
+      <span class="mx-2 text-white/50">/</span>
+      <a routerLink="/cart" class="text-white/70 hover:text-white">Carrito</a>
+      <span class="mx-2 text-white/50">/</span>
+      <span>Checkout</span>
+    </nav>
+    <h1 class="text-3xl md:text-4xl font-serif font-bold">Finalizar Compra</h1>
+  </div>
+</section>
+
+<!-- Checkout content -->
+<section class="section bg-background">
+  <div class="container mx-auto px-4">
+    <div class="grid lg:grid-cols-3 gap-8">
+      <!-- Checkout form -->
+      <div class="lg:col-span-2">
+        <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()">
+          <!-- Error message -->
+          <div *ngIf="error" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+            <i class="ri-error-warning-line mr-2"></i>
+            {{ error }}
+          </div>
+
+          <!-- Shipping info -->
+          <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+            <h2 class="font-semibold text-lg text-gray-900 mb-6">Información de Envío</h2>
+
+            <div class="input-group">
+              <label for="address">Dirección completa *</label>
+              <textarea
+                id="address"
+                formControlName="address"
+                rows="3"
+                class="input"
+                placeholder="Calle, número, colonia, código postal, ciudad, estado"></textarea>
+              <p *ngIf="f['address'].touched && f['address'].errors?.['required']"
+                 class="text-red-500 text-sm mt-1">
+                La dirección es requerida
+              </p>
+              <p *ngIf="f['address'].touched && f['address'].errors?.['minlength']"
+                 class="text-red-500 text-sm mt-1">
+                La dirección debe tener al menos 10 caracteres
+              </p>
+            </div>
+
+            <div class="input-group">
+              <label for="phone">Teléfono de contacto *</label>
+              <input
+                type="tel"
+                id="phone"
+                formControlName="phone"
+                class="input"
+                placeholder="55 1234 5678">
+              <p *ngIf="f['phone'].touched && f['phone'].errors?.['required']"
+                 class="text-red-500 text-sm mt-1">
+                El teléfono es requerido
+              </p>
+              <p *ngIf="f['phone'].touched && f['phone'].errors?.['minlength']"
+                 class="text-red-500 text-sm mt-1">
+                El teléfono debe tener al menos 10 dígitos
+              </p>
+            </div>
+
+            <div class="input-group mb-0">
+              <label for="notes">Notas adicionales (opcional)</label>
+              <textarea
+                id="notes"
+                formControlName="notes"
+                rows="2"
+                class="input"
+                placeholder="Instrucciones especiales de entrega, referencias, etc."></textarea>
+            </div>
+          </div>
+
+          <!-- Payment method -->
+          <div class="bg-white rounded-xl shadow-sm p-6">
+            <h2 class="font-semibold text-lg text-gray-900 mb-6">Método de Pago</h2>
+
+            <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <div class="flex items-start gap-3">
+                <i class="ri-information-line text-yellow-600 text-xl"></i>
+                <div>
+                  <h3 class="font-medium text-yellow-800">Pago contra entrega</h3>
+                  <p class="text-sm text-yellow-700 mt-1">
+                    Por el momento solo aceptamos pago en efectivo al momento de la entrega.
+                    Pronto habilitaremos más métodos de pago.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit button (mobile) -->
+          <div class="lg:hidden mt-6">
+            <button
+              type="submit"
+              [disabled]="checkoutForm.invalid || isSubmitting"
+              class="w-full btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+              <i *ngIf="isSubmitting" class="ri-loader-4-line animate-spin mr-2"></i>
+              {{ isSubmitting ? 'Procesando...' : 'Confirmar Pedido' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Order summary -->
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm p-6 sticky top-32">
+          <h2 class="font-semibold text-lg text-gray-900 mb-4">Resumen del Pedido</h2>
+
+          <!-- Items -->
+          <div class="space-y-4 mb-6">
+            <div *ngFor="let item of cartItems" class="flex gap-3">
+              <div class="w-16 h-16 bg-background rounded-lg overflow-hidden flex-shrink-0">
+                <img [src]="item.product.images?.[0] || '/assets/images/placeholder.jpg'"
+                     [alt]="item.product.name"
+                     class="w-full h-full object-cover">
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-gray-900 line-clamp-2">{{ item.product.name }}</p>
+                <p class="text-xs text-gray-500">Cantidad: {{ item.quantity }}</p>
+              </div>
+              <span class="text-sm font-medium">
+                {{ formatPrice(item.product.price * item.quantity) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="border-t pt-4 space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Subtotal ({{ itemCount }} productos)</span>
+              <span class="font-medium">{{ formatPrice(cartTotal$ | async) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Envío</span>
+              <span class="font-medium text-green-600">Gratis</span>
+            </div>
+          </div>
+
+          <div class="border-t my-4"></div>
+
+          <div class="flex justify-between text-lg font-semibold mb-6">
+            <span>Total</span>
+            <span class="text-primary">{{ formatPrice(cartTotal$ | async) }}</span>
+          </div>
+
+          <!-- Submit button (desktop) -->
+          <button
+            type="button"
+            (click)="onSubmit()"
+            [disabled]="checkoutForm.invalid || isSubmitting"
+            class="hidden lg:flex w-full btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+            <i *ngIf="isSubmitting" class="ri-loader-4-line animate-spin mr-2"></i>
+            {{ isSubmitting ? 'Procesando...' : 'Confirmar Pedido' }}
+          </button>
+
+          <!-- Back to cart -->
+          <a routerLink="/cart" class="flex items-center justify-center mt-4 text-sm text-gray-600 hover:text-primary">
+            <i class="ri-arrow-left-line mr-1"></i>
+            Volver al carrito
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

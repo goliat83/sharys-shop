@@ -1,0 +1,163 @@
+<!-- Mobile filter toggle -->
+<div class="lg:hidden mb-4">
+  <button
+    (click)="toggleMobileFilters()"
+    class="w-full flex items-center justify-between px-4 py-3 bg-white rounded-lg shadow-sm">
+    <span class="font-medium">
+      Filtros
+      <span *ngIf="activeFiltersCount > 0" class="ml-2 px-2 py-0.5 bg-primary text-white text-xs rounded-full">
+        {{ activeFiltersCount }}
+      </span>
+    </span>
+    <i class="ri-filter-3-line text-xl"></i>
+  </button>
+</div>
+
+<!-- Filters sidebar -->
+<aside
+  class="bg-white rounded-xl shadow-sm p-6"
+  [class.hidden]="!isMobileFiltersOpen"
+  [class.lg:block]="true">
+
+  <div class="flex items-center justify-between mb-6">
+    <h3 class="text-lg font-semibold">Filtros</h3>
+    <button
+      *ngIf="activeFiltersCount > 0"
+      (click)="resetFilters()"
+      class="text-sm text-primary hover:underline">
+      Limpiar todo
+    </button>
+  </div>
+
+  <!-- Sort (mobile only) -->
+  <div class="mb-6 lg:hidden">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Ordenar por</label>
+    <select
+      (change)="onSortChange($event)"
+      [value]="filters.sort || 'newest'"
+      class="w-full input">
+      <option *ngFor="let option of filterService.sortOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <!-- Type filter -->
+  <div class="mb-6">
+    <h4 class="text-sm font-medium text-gray-700 mb-3">Tipo de producto</h4>
+    <div class="space-y-2">
+      <button
+        *ngFor="let type of filterService.productTypes"
+        (click)="toggleFilter('type', type)"
+        class="w-full text-left px-3 py-2 rounded-lg text-sm transition-colors"
+        [class.bg-primary]="isFilterActive('type', type)"
+        [class.text-white]="isFilterActive('type', type)"
+        [class.bg-gray-100]="!isFilterActive('type', type)"
+        [class.text-gray-700]="!isFilterActive('type', type)"
+        [class.hover:bg-gray-200]="!isFilterActive('type', type)">
+        {{ type }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Gender filter -->
+  <div class="mb-6">
+    <h4 class="text-sm font-medium text-gray-700 mb-3">Género</h4>
+    <div class="flex flex-wrap gap-2">
+      <button
+        *ngFor="let gender of filterService.genders"
+        (click)="toggleFilter('gender', gender)"
+        class="px-4 py-2 rounded-full text-sm transition-colors"
+        [class.bg-primary]="isFilterActive('gender', gender)"
+        [class.text-white]="isFilterActive('gender', gender)"
+        [class.bg-gray-100]="!isFilterActive('gender', gender)"
+        [class.text-gray-700]="!isFilterActive('gender', gender)"
+        [class.hover:bg-gray-200]="!isFilterActive('gender', gender)">
+        {{ gender }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Size filter -->
+  <div class="mb-6">
+    <h4 class="text-sm font-medium text-gray-700 mb-3">Tamaño</h4>
+    <div class="flex flex-wrap gap-2">
+      <button
+        *ngFor="let size of filterService.sizes"
+        (click)="toggleFilter('size', size)"
+        class="px-4 py-2 rounded-full text-sm transition-colors"
+        [class.bg-primary]="isFilterActive('size', size)"
+        [class.text-white]="isFilterActive('size', size)"
+        [class.bg-gray-100]="!isFilterActive('size', size)"
+        [class.text-gray-700]="!isFilterActive('size', size)"
+        [class.hover:bg-gray-200]="!isFilterActive('size', size)">
+        {{ size }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Price range -->
+  <div class="mb-6">
+    <h4 class="text-sm font-medium text-gray-700 mb-3">Rango de precio</h4>
+    <div class="space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="flex-1">
+          <label class="text-xs text-gray-500">Mínimo</label>
+          <input
+            type="number"
+            [(ngModel)]="priceRange.min"
+            (change)="onPriceChange()"
+            [min]="minPrice"
+            [max]="priceRange.max"
+            class="w-full input text-sm">
+        </div>
+        <span class="text-gray-400 mt-5">-</span>
+        <div class="flex-1">
+          <label class="text-xs text-gray-500">Máximo</label>
+          <input
+            type="number"
+            [(ngModel)]="priceRange.max"
+            (change)="onPriceChange()"
+            [min]="priceRange.min"
+            [max]="maxPrice"
+            class="w-full input text-sm">
+        </div>
+      </div>
+      <div class="text-sm text-gray-500">
+        ${{ priceRange.min }} - ${{ priceRange.max }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Special filters -->
+  <div class="mb-6">
+    <h4 class="text-sm font-medium text-gray-700 mb-3">Especial</h4>
+    <div class="space-y-2">
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          [checked]="filters.featured"
+          (change)="toggleFilter('featured', 'true')"
+          class="w-4 h-4 text-primary rounded focus:ring-primary">
+        <span class="text-sm text-gray-700">Solo destacados</span>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          [checked]="filters.isNew"
+          (change)="toggleFilter('isNew', 'true')"
+          class="w-4 h-4 text-primary rounded focus:ring-primary">
+        <span class="text-sm text-gray-700">Solo nuevos</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Apply button (mobile) -->
+  <div class="lg:hidden mt-6">
+    <button
+      (click)="toggleMobileFilters()"
+      class="w-full btn btn-primary">
+      Ver resultados
+    </button>
+  </div>
+</aside>

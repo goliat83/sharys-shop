@@ -1,0 +1,107 @@
+<!-- Page header -->
+<section class="bg-primary text-white py-16 pt-32">
+  <div class="container mx-auto px-4">
+    <nav class="text-sm mb-4">
+      <a routerLink="/" class="text-white/70 hover:text-white">Inicio</a>
+      <span class="mx-2 text-white/50">/</span>
+      <span>{{ pageTitle }}</span>
+    </nav>
+    <h1 class="text-3xl md:text-4xl font-serif font-bold">{{ pageTitle }}</h1>
+    <p *ngIf="pageDescription" class="text-white/80 mt-2">{{ pageDescription }}</p>
+  </div>
+</section>
+
+<!-- Main content -->
+<section class="section bg-background">
+  <div class="container mx-auto px-4">
+    <div class="flex flex-col lg:flex-row gap-8">
+      <!-- Sidebar filters -->
+      <aside class="lg:w-72 flex-shrink-0">
+        <app-filters></app-filters>
+      </aside>
+
+      <!-- Products area -->
+      <main class="flex-1">
+        <!-- Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <!-- Results count -->
+          <p class="text-gray-600">
+            <span class="font-medium">{{ totalItems }}</span> productos encontrados
+          </p>
+
+          <!-- Sort dropdown -->
+          <div class="flex items-center gap-4">
+            <label class="text-sm text-gray-600 hidden sm:inline">Ordenar por:</label>
+            <select
+              (change)="onSortChange($event)"
+              [value]="currentSort"
+              class="input py-2 px-4 w-auto">
+              <option *ngFor="let option of filterService.sortOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active filters -->
+        <div *ngIf="filterService.getFilters() as filters" class="mb-6">
+          <div class="flex flex-wrap gap-2">
+            <span *ngIf="filters.type"
+                  class="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+              {{ filters.type }}
+              <button (click)="filterService.updateFilter('type', undefined)" class="hover:text-red-500">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+            <span *ngIf="filters.gender"
+                  class="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+              {{ filters.gender }}
+              <button (click)="filterService.updateFilter('gender', undefined)" class="hover:text-red-500">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+            <span *ngIf="filters.size"
+                  class="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+              {{ filters.size }}
+              <button (click)="filterService.updateFilter('size', undefined)" class="hover:text-red-500">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+            <span *ngIf="filters.minPrice || filters.maxPrice"
+                  class="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+              ${{ filters.minPrice || 0 }} - ${{ filters.maxPrice || '∞' }}
+              <button (click)="filterService.setPriceRange(undefined, undefined)" class="hover:text-red-500">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+            <span *ngIf="filters.search"
+                  class="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+              "{{ filters.search }}"
+              <button (click)="filterService.setSearch('')" class="hover:text-red-500">
+                <i class="ri-close-line"></i>
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Products grid -->
+        <app-product-grid
+          [products]="products"
+          [loading]="loading"
+          [columns]="3">
+        </app-product-grid>
+
+        <!-- Pagination -->
+        <div class="mt-12">
+          <app-pagination
+            [currentPage]="currentPage"
+            [totalPages]="totalPages"
+            [totalItems]="totalItems"
+            [itemsPerPage]="itemsPerPage"
+            (pageChange)="onPageChange($event)">
+          </app-pagination>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
